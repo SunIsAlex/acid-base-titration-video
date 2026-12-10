@@ -609,12 +609,12 @@
     ctx.fillStyle = PAL.metal;
     ctx.fillRect(ironX - 5, 36, 10, baseY - 38);
 
-    // Clamp arm holding burette at x = 250 (positioned cleanly between 20 and 30 mL marks)
+    // Clamp arm holding burette at x = 250 (cleanly between 10 and 20 mL marks, zero overlap!)
     const bx = 250;
     ctx.fillStyle = PAL.metalDark;
-    ctx.fillRect(ironX + 4, 126, bx - ironX - 24, 7);
+    ctx.fillRect(ironX + 4, 96, bx - ironX - 28, 6);
     ctx.beginPath();
-    ctx.arc(ironX, 129.5, 8, 0, Math.PI * 2);
+    ctx.arc(ironX, 99, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
     // Titration progression across beat
@@ -1716,8 +1716,11 @@
     drawPaperGrid(ctx, W, H, 28);
 
     // Magnified graduated burette on center-right (17.00 to 20.00 mL)
-    const bx = 376;
-    const bw = 92;
+    // Scale is engraved on the FRONT wall (left wall facing the eye, xFront = bx - bw/2)!
+    const bx = 408;
+    const bw = 96;
+    const xFront = bx - bw / 2;
+    const xRear = bx + bw / 2;
     const topY = 78, botY = 434;
     const valToY = (v) => lerp(topY + 22, botY - 22, (v - 17.0) / 3.0);
     const trueVal = 18.40;
@@ -1726,10 +1729,10 @@
     // Liquid column below meniscus (concave)
     ctx.fillStyle = "rgba(26, 88, 158, 0.22)";
     ctx.beginPath();
-    ctx.moveTo(bx - bw / 2 + 2, menY - 12);
-    ctx.quadraticCurveTo(bx, menY + 12, bx + bw / 2 - 2, menY - 12);
-    ctx.lineTo(bx + bw / 2 - 2, botY);
-    ctx.lineTo(bx - bw / 2 + 2, botY);
+    ctx.moveTo(xFront + 2, menY - 12);
+    ctx.quadraticCurveTo(bx, menY + 12, xRear - 2, menY - 12);
+    ctx.lineTo(xRear - 2, botY);
+    ctx.lineTo(xFront + 2, botY);
     ctx.closePath();
     ctx.fill();
 
@@ -1737,35 +1740,35 @@
     ctx.strokeStyle = PAL.blue;
     ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(bx - bw / 2 + 3, menY - 12);
-    ctx.quadraticCurveTo(bx, menY + 12, bx + bw / 2 - 3, menY - 12);
+    ctx.moveTo(xFront + 3, menY - 12);
+    ctx.quadraticCurveTo(bx, menY + 12, xRear - 3, menY - 12);
     ctx.stroke();
 
     // Lowest point dot of concave meniscus
     ctx.fillStyle = PAL.emerald;
     ctx.beginPath();
-    ctx.arc(bx, menY, 4.5, 0, Math.PI * 2);
+    ctx.arc(bx, menY, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glass walls
+    // Glass walls (front engraved scale wall slightly bolder)
     ctx.strokeStyle = PAL.glassStroke;
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.moveTo(bx - bw / 2, topY);
-    ctx.lineTo(bx - bw / 2, botY);
-    ctx.moveTo(bx + bw / 2, topY);
-    ctx.lineTo(bx + bw / 2, botY);
+    ctx.moveTo(xFront, topY);
+    ctx.lineTo(xFront, botY);
+    ctx.moveTo(xRear, topY);
+    ctx.lineTo(xRear, botY);
     ctx.stroke();
 
-    // Specular glass highlight
+    // Specular glass highlight on rear side
     ctx.strokeStyle = "rgba(255,255,255,0.75)";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(bx - bw / 2 + 10, topY + 6);
-    ctx.lineTo(bx - bw / 2 + 10, botY - 6);
+    ctx.moveTo(xRear - 12, topY + 6);
+    ctx.lineTo(xRear - 12, botY - 6);
     ctx.stroke();
 
-    // Fine 0.1 mL graduations on RIGHT wall (17.0 -> 20.0, inverted: small on top!)
+    // Fine 0.1 mL graduations on FRONT wall facing the eye (17.0 top -> 20.0 bottom!)
     ctx.fillStyle = PAL.ink;
     ctx.font = "700 13px 'DejaVu Sans', sans-serif";
     ctx.textAlign = "left";
@@ -1777,18 +1780,18 @@
       const isHalf = i % 5 === 0 && !isInt;
       ctx.strokeStyle = isInt ? PAL.ink : PAL.inkSub;
       ctx.lineWidth = isInt ? 2.2 : isHalf ? 1.5 : 1.0;
-      const tickLen = isInt ? 28 : isHalf ? 20 : 12;
+      const tickLen = isInt ? 32 : isHalf ? 22 : 13;
       ctx.beginPath();
-      ctx.moveTo(bx + bw / 2, y);
-      ctx.lineTo(bx + bw / 2 - tickLen, y);
+      ctx.moveTo(xFront, y);
+      ctx.lineTo(xFront + tickLen, y);
       ctx.stroke();
       if (isInt) {
-        ctx.fillText(v.toFixed(0) + " mL", bx + bw / 2 + 10, y);
+        ctx.fillText(v.toFixed(0) + " mL", xRear + 12, y);
       }
     }
 
     // Animated eye gliding: Level (0..0.35) -> High/俯视 (0.35..0.68) -> Low/仰视 (0.68..1.0)
-    const eyeX = 112;
+    const eyeX = 104;
     let eyeY, modeLabel, modeColor;
     if (p < 0.35) {
       eyeY = menY;
@@ -1796,57 +1799,71 @@
       modeColor = PAL.emerald;
     } else if (p < 0.68) {
       const t = ease(segP(p, 0.35, 0.48));
-      eyeY = lerp(menY, menY - 122, t);
+      eyeY = lerp(menY, menY - 124, t);
       modeLabel = "俯视 · 读数偏小 ↓";
       modeColor = PAL.crimson;
     } else {
       const t = ease(segP(p, 0.68, 0.80));
-      eyeY = lerp(menY - 122, menY + 128, t);
+      eyeY = lerp(menY - 124, menY + 126, t);
       modeLabel = "仰视 · 读数偏大 ↑";
       modeColor = PAL.crimson;
     }
 
-    // Optical sightline ray from eye through meniscus center (bx, menY) to rear scale wall (bx + bw/2)!
-    const slope = (menY - eyeY) / (bx - eyeX);
-    const scaleWallX = bx + bw / 2;
-    const hitY = menY + slope * (scaleWallX - bx);
+    // TRUE FRONT-WALL OPTICS: ray from Eye (eyeX, eyeY) to Meniscus Bottom (bx, menY)
+    // intersects the front engraved scale wall at xFront (between eyeX and bx)!
+    // High eye (俯视, eyeY < menY) => hitY < menY => SMALLER reading (e.g. 18.12 mL)!
+    // Low eye  (仰视, eyeY > menY) => hitY > menY => LARGER  reading (e.g. 18.68 mL)!
+    const fracFront = (xFront - eyeX) / (bx - eyeX);
+    const hitY = eyeY + (menY - eyeY) * fracFront;
     const apparentVal = 17.0 + ((hitY - (topY + 22)) / (botY - 22 - (topY + 22))) * 3.0;
 
-    // Draw optical ray
+    // Draw optical ray from eye -> front scale intersection -> meniscus lowest point
     ctx.strokeStyle = modeColor;
     ctx.lineWidth = 2.6;
     ctx.setLineDash([7, 5]);
     ctx.beginPath();
     ctx.moveTo(eyeX + 20, eyeY);
-    ctx.lineTo(scaleWallX, hitY);
+    ctx.lineTo(bx, menY);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Hit point marker on scale wall
+    // Horizontal reference guide at true 18.40 on front wall & apparent hitY on front wall
+    ctx.strokeStyle = "rgba(18, 134, 92, 0.45)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(xFront - 18, menY);
+    ctx.lineTo(xRear + 6, menY);
+    ctx.stroke();
+
+    // Hit point marker on FRONT engraved scale wall
     ctx.fillStyle = modeColor;
     ctx.beginPath();
-    ctx.arc(scaleWallX, hitY, 5.5, 0, Math.PI * 2);
+    ctx.arc(xFront, hitY, 6.0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
 
-    // Error delta bracket on right of wall if parallax != 0
+    // Error delta bracket right beside front scale wall when parallax != 0
     if (Math.abs(hitY - menY) > 4) {
       ctx.strokeStyle = PAL.crimson;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(scaleWallX + 76, menY);
-      ctx.lineTo(scaleWallX + 86, menY);
-      ctx.lineTo(scaleWallX + 86, hitY);
-      ctx.lineTo(scaleWallX + 76, hitY);
+      ctx.moveTo(xFront - 12, menY);
+      ctx.lineTo(xFront - 22, menY);
+      ctx.lineTo(xFront - 22, hitY);
+      ctx.lineTo(xFront - 12, hitY);
       ctx.stroke();
     }
 
     // Draw eye
     drawEye(ctx, eyeX, eyeY, Math.atan2(menY - eyeY, bx - eyeX), modeColor);
 
-    // Direction banner showing "上小 ↓ 下大"
-    drawArrow(ctx, bx - bw / 2 - 28, topY + 24, bx - bw / 2 - 28, botY - 24, PAL.blue, 2.2, 8);
-    ov.html(bx - bw / 2 - 30, topY + 10, `<span style="color:${PAL.blue}">上小</span>`, { size: 12.5, bold: true });
-    ov.html(bx - bw / 2 - 30, botY - 6, `<span style="color:${PAL.blue}">下大</span>`, { size: 12.5, bold: true });
+    // Direction banner showing "上小 ↓ 下大" cleanly on the far right
+    drawArrow(ctx, xRear + 66, topY + 22, xRear + 66, botY - 22, PAL.blue, 2.2, 8);
+    ov.html(xRear + 66, topY + 8, `<span style="color:${PAL.blue}">上小</span>`, { size: 12.5, bold: true });
+    ov.html(xRear + 66, botY - 4, `<span style="color:${PAL.blue}">下大</span>`, { size: 12.5, bold: true });
+    ov.html(xFront, topY - 12, `<span style="color:${PAL.inkSub}">前壁刻度线</span>`, { size: 12, bold: true });
 
     // Live readout header card
     ov.html(
@@ -1947,16 +1964,26 @@
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
       ctx.moveTo(x1 - 54, e1Y);
-      ctx.lineTo(x1 + 14, y1Men + (y1Men - e1Y) * 0.25);
+      ctx.lineTo(x1, y1Men);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = c1;
+      ctx.beginPath();
+      ctx.arc(x1 - 12, e1Y + (y1Men - e1Y) * ((74 - 12) / 74), 3.8, 0, Math.PI * 2);
+      ctx.fill();
 
       drawEye(ctx, x2 - 74, e2Y, Math.atan2(y2Men - e2Y, 74), c2);
       ctx.strokeStyle = c2;
+      ctx.setLineDash([5, 4]);
       ctx.beginPath();
       ctx.moveTo(x2 - 54, e2Y);
-      ctx.lineTo(x2 + 14, y2Men + (y2Men - e2Y) * 0.25);
+      ctx.lineTo(x2, y2Men);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.fillStyle = c2;
+      ctx.beginPath();
+      ctx.arc(x2 - 12, e2Y + (y2Men - e2Y) * ((74 - 12) / 74), 3.8, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       // Highlight bubble in tip 1 vs empty tip 2
       ctx.strokeStyle = PAL.crimson;
