@@ -2596,7 +2596,7 @@
       }
     });
 
-    ov.html(304, 24, reveal ? `<span style="color:${PAL.emerald}">⑥ 左手控活塞、右手摇瓶 ✓ · 其余四项全错！</span>` : "真题操作逐项排雷图", {
+    ov.html(304, 24, reveal ? `<span style="color:${PAL.emerald}">②④⑥ 操作规范 ✓ · ①③⑤⑦ 四大雷区全错！</span>` : "真题操作逐项排雷图", {
       size: 14.5,
       bold: true,
       color: PAL.blue,

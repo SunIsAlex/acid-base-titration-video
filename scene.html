@@ -930,7 +930,7 @@
       const EXERCISES = {
         practice_q1_ops: {
           source: "菁师帮真题库 · 鲁科版酸碱中和滴定 Q5",
-          stem: `用标准 ${inl("HCl")} 滴定未知浓度 ${inl("NaOH")} 溶液的实验操作如下：① 用待测液润洗锥形瓶两次；③ 加石蕊作指示剂；⑤ 酸式管水洗后直接装酸；⑥ 左手控活塞、右手摇瓶；⑦ 两眼盯滴定管液面。其中<strong>错误</strong>的是（ ）`,
+          stem: `用标准 ${inl("HCl")} 滴定未知 ${inl("NaOH")} 的操作：① 用待测液润洗锥形瓶两次；② 瓶中加 ${inl("ml_25")} 待测液；③ 加石蕊作指示剂；④ 洗净酸式滴定管；⑤ 直接注入标准酸；⑥ 左手控活塞、右手摇瓶；⑦ 两眼盯滴定管液面。其中<strong>错误</strong>的是（ ）`,
           cols2: true,
           options: [
             { k: "A", t: "④⑥⑦" },
@@ -939,9 +939,9 @@
             { k: "D", t: "①③⑤⑦" },
           ],
           answer: "D",
-          hint: `对照四大操作铁律逐一排查：锥形瓶<strong>严禁润洗</strong>，滴定管<strong>必须润洗</strong>，指示剂<strong>禁用石蕊</strong>，眼睛盯<strong>锥形瓶颜色</strong>！`,
+          hint: `对照四大操作铁律逐一排查：②④⑥ 操作规范；锥形瓶<strong>严禁润洗</strong>，滴定管<strong>必润洗</strong>，<strong>禁用石蕊</strong>，眼盯<strong>锥形瓶</strong>！`,
           hintTex: null,
-          ansBody: `仅 <strong>⑥ 左手控活塞、右手摇瓶</strong>正确；①③⑤⑦ 全踩经典雷区，秒选 <strong>D</strong>！`,
+          ansBody: `②④⑥ 均正确；①③⑤⑦ 全踩经典雷区，秒选 <strong>D</strong>！`,
           ansTex: "ex1_ans",
         },
         practice_q2_ungraduated: {
@@ -1212,15 +1212,27 @@
             el.classList.toggle("syn-lit", i === activeSegIdx || activeSegIdx === 3);
           }
         } else if (beat.view === "view-exercise") {
-          window.renderTitrationCanvas(canvasEx, overlayEx, beat.id, localP, 608, 496);
+          // Lock Hint & Answer reveals to exact TTS segment timestamps (zero lag!)
+          const showHint = activeSegIdx >= 1;
+          const showAns = activeSegIdx >= 2;
+          const seg0End = subs[0] ? (subs[0].end - beat.start) / Math.max(1e-6, beat.end - beat.start) : 0.36;
+          const seg1End = subs[1] ? (subs[1].end - beat.start) / Math.max(1e-6, beat.end - beat.start) : 0.64;
+          let syncedP = localP;
+          if (!showHint) {
+            syncedP = (localP / Math.max(0.05, seg0End)) * 0.35;
+          } else if (!showAns) {
+            syncedP = 0.38 + ((localP - seg0End) / Math.max(0.05, seg1End - seg0End)) * 0.25;
+          } else {
+            syncedP = 0.66 + ((localP - seg1End) / Math.max(0.05, 1 - seg1End)) * 0.34;
+          }
+          syncedP = Math.max(0, Math.min(1, syncedP));
+
+          window.renderTitrationCanvas(canvasEx, overlayEx, beat.id, syncedP, 608, 496);
           ensureExerciseCard(beat.id);
           const ex = EXERCISES[beat.id];
           const statusEl = document.getElementById("ex-status-pill");
           const hintEl = document.getElementById("ex-hint-card");
           const ansEl = document.getElementById("ex-ans-card");
-
-          const showHint = localP >= 0.36;
-          const showAns = localP >= 0.64;
 
           if (statusEl) {
             if (!showHint) {
