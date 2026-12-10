@@ -76,6 +76,19 @@ const DISPLAY_SPECS = {
   syn_f2: String.raw`c_{\text{待}} = \frac{c_{\text{标}}(V_{\text{终}} - V_{\text{初}})}{V_{\text{待}}}`,
   syn_f3: String.raw`\text{甲基橙 } 3.1\text{–}4.4 \quad|\quad \text{酚酞 } 8.2\text{–}10.0`,
   syn_f4: String.raw`\Delta V = \pm 0.02\;\mathrm{mL} \implies \Delta\mathrm{pH} = 5.4`,
+
+  // Practice Part (Beats 12-17: Real Crawled GaoKao & Beijing High School Questions)
+  ex1_ans: String.raw`\textcolor{#CC363A}{\text{① 锥形瓶禁润洗}}\;|\;\textcolor{#CC363A}{\text{③ 禁用石蕊}}\;|\;\textcolor{#CC363A}{\text{⑤ 滴定管必润洗}}\;|\;\textcolor{#CC363A}{\text{⑦ 眼盯锥形瓶}} \implies \textcolor{#12865C}{\mathbf{D}}`,
+  ex2_hint: String.raw`V_{\text{放出}} = (25.00 - 5.00)\;\mathrm{mL} + \textcolor{#CC363A}{V_{\text{尖嘴无刻度}}}`,
+  ex2_ans: String.raw`V_{\text{总}} = 20.00\;\mathrm{mL} + V_{\text{尖嘴}} \;\textcolor{#12865C}{>\; 20.00\;\mathrm{mL}} \implies \textcolor{#12865C}{\mathbf{C}}`,
+  ex3_hint: String.raw`\text{终俯视} \implies V_{\text{终}}\downarrow \implies V_{\text{标}} = V_{\text{终}} - V_{\text{初}}\downarrow`,
+  ex3_ans: String.raw`c(\mathrm{HCl}) = \frac{c_{\text{标}}\cdot V_{\text{标}}\downarrow}{V_{\text{待}}} \implies \textcolor{#1A589E}{\text{偏低}} \implies \textcolor{#12865C}{\mathbf{C}}`,
+  ex4_hint: String.raw`\mathrm{B_4O_7^{2-}} + 2\mathrm{H^+} + 5\mathrm{H_2O} = 4\mathrm{H_3BO_3}\quad(\text{弱酸性终点})`,
+  ex4_ans: String.raw`\text{终点显弱酸性} \implies \text{选}\textcolor{#C67810}{\text{甲基橙 }(3.1\text{–}4.4)}\;(\text{黄}\to\text{橙}) \implies \textcolor{#12865C}{\mathbf{C}}`,
+  ex5_hint: String.raw`\text{舍弃第 3 组 }(24.10\;\mathrm{mL})\implies \bar{V} = \frac{20.00 + 19.99 + 20.01}{3} = \textcolor{#12865C}{20.00\;\mathrm{mL}}`,
+  ex5_ans: String.raw`c(\mathrm{NaOH}) = \frac{0.1000 \times 20.00}{25.00} = \textcolor{#12865C}{0.0800\;\mathrm{mol\cdot L^{-1}}}\;(\text{4位有效数字}) \implies \textcolor{#12865C}{\mathbf{B}}`,
+  ex6_hint: String.raw`c(\mathrm{HA}) = \frac{0.10 \times 20.00}{10.00} = 0.20\;\mathrm{mol\cdot L^{-1}},\quad K_a \approx \frac{(10^{-3})^2}{0.20} = \textcolor{#1A589E}{5\times 10^{-6}}`,
+  ex6_ans: String.raw`\text{终点生成 }\mathrm{NaA}\text{ 水解显}\textcolor{#D93B6B}{\text{碱性}}\implies \text{必选}\textcolor{#D93B6B}{\text{酚酞}}\text{（非甲基橙）}\implies \textcolor{#12865C}{\mathbf{D}}`,
 };
 
 const DIAG_SPECS = {
@@ -129,6 +142,20 @@ const DIAG_SPECS = {
   read_1840: String.raw`18.40\;\mathrm{mL}`,
   read_1810: String.raw`18.10\;\mathrm{mL}`,
   read_1875: String.raw`18.75\;\mathrm{mL}`,
+  borax: String.raw`\mathrm{Na_2B_4O_7}`,
+  H3BO3: String.raw`\mathrm{H_3BO_3}`,
+  HA: String.raw`\mathrm{HA}`,
+  NaA: String.raw`\mathrm{NaA}`,
+  Ka_val: String.raw`K_a \approx 5\times 10^{-6}`,
+  charge_bal: String.raw`c(\mathrm{A^-})+c(\mathrm{OH^-})=c(\mathrm{Na^+})+c(\mathrm{H^+})`,
+  ml_20: String.raw`20.00\;\mathrm{mL}`,
+  ml_25: String.raw`25.00\;\mathrm{mL}`,
+  ml_10: String.raw`10.00\;\mathrm{mL}`,
+  ml_5: String.raw`5.00\;\mathrm{mL}`,
+  c_00800: String.raw`0.0800\;\mathrm{mol\cdot L^{-1}}`,
+  c_020: String.raw`0.20\;\mathrm{mol\cdot L^{-1}}`,
+  c_010: String.raw`0.10\;\mathrm{mol\cdot L^{-1}}`,
+  v_bar: String.raw`\bar{V} = 20.00\;\mathrm{mL}`,
 };
 
 function renderLatex(formula, display, rewritePrimary) {

@@ -478,6 +478,156 @@
     .subtitle-pill .hl-crimson { color: var(--crimson); font-weight: 700; }
     .subtitle-pill .hl-gold { color: var(--gold); font-weight: 700; }
     .subtitle-pill .hl-pink { color: var(--pink); font-weight: 700; }
+
+    /* VIEW 4: PRACTICE EXERCISE (Beats 12-17, Real Crawled Exam Questions) */
+    #view-exercise {
+      flex-direction: row;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .ex-right-pane {
+      width: 836px;
+      height: 744px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .ex-problem-card {
+      background: #FFFFFF;
+      border: 1.6px solid var(--card-border);
+      border-top: 6px solid var(--blue);
+      border-radius: 15px;
+      padding: 13px 20px;
+      box-shadow: 3px 5px 16px rgba(150, 140, 120, 0.13);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ex-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ex-source-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--blue-tint);
+      border: 1.2px solid rgba(26, 88, 158, 0.30);
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ex-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ex-status-pause {
+      background: var(--gold-tint);
+      border: 1.2px solid rgba(198, 120, 16, 0.45);
+      color: var(--gold);
+    }
+    .ex-status-hint {
+      background: var(--blue-tint);
+      border: 1.2px solid rgba(26, 88, 158, 0.40);
+      color: var(--blue);
+    }
+    .ex-status-solved {
+      background: var(--emerald-tint);
+      border: 1.4px solid rgba(18, 134, 92, 0.50);
+      color: var(--emerald);
+    }
+    .ex-stem {
+      font-size: 18.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .ex-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .ex-options.cols-2 {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+    .ex-opt {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #FAF7F0;
+      border: 1.3px solid #E2D9C6;
+      font-size: 17px;
+      line-height: 1.4;
+      color: var(--ink-sub);
+    }
+    .ex-opt strong {
+      color: var(--ink);
+      margin-right: 4px;
+    }
+    .ex-opt.opt-correct {
+      background: var(--emerald-tint);
+      border-color: var(--emerald);
+      border-width: 2px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .ex-opt.opt-dim {
+      opacity: 0.46;
+    }
+    .ex-hint-card {
+      background: #FFFDF7;
+      border: 1.5px solid rgba(198, 120, 16, 0.40);
+      border-left: 6px solid var(--gold);
+      border-radius: 13px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ex-ans-card {
+      background: #F6FBF8;
+      border: 1.6px solid rgba(18, 134, 92, 0.48);
+      border-left: 6px solid var(--emerald);
+      border-radius: 13px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ex-box-title {
+      font-family: "Noto Serif CJK SC", "Noto Serif SC", serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .ex-box-body {
+      font-size: 16.5px;
+      line-height: 1.45;
+      color: var(--ink-sub);
+    }
+    .ex-tex {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #E5DEC9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .ex-tex svg {
+      max-height: 44px;
+      max-width: 100%;
+      width: auto;
+    }
   </style>
 </head>
 <body>
@@ -524,6 +674,15 @@
 
       <!-- VIEW 3: SYNTHESIS 2x2 GRID -->
       <div class="view" id="view-synthesis"></div>
+
+      <!-- VIEW 4: PRACTICE EXERCISE (Real Crawled Questions) -->
+      <div class="view" id="view-exercise">
+        <div class="ed-card canvas-pane">
+          <canvas class="split-canvas" id="canvas-ex"></canvas>
+          <div class="canvas-tex-overlay" id="overlay-ex"></div>
+        </div>
+        <div class="ex-right-pane" id="ex-right-pane"></div>
+      </div>
     </div>
 
     <!-- SUBTITLE PILL -->
@@ -767,6 +926,106 @@
         },
       ];
 
+      // Real Crawled Exam Questions Bank (jingshibang_crawler -> 6 curated high-yield Practice Beats)
+      const EXERCISES = {
+        practice_q1_ops: {
+          source: "菁师帮真题库 · 鲁科版酸碱中和滴定 Q5",
+          stem: `用标准 ${inl("HCl")} 滴定未知浓度 ${inl("NaOH")} 溶液的实验操作如下：① 用待测液润洗锥形瓶两次；③ 加石蕊作指示剂；⑤ 酸式管水洗后直接装酸；⑥ 左手控活塞、右手摇瓶；⑦ 两眼盯滴定管液面。其中<strong>错误</strong>的是（ ）`,
+          cols2: true,
+          options: [
+            { k: "A", t: "④⑥⑦" },
+            { k: "B", t: "①⑤⑥⑦" },
+            { k: "C", t: "③⑤⑦" },
+            { k: "D", t: "①③⑤⑦" },
+          ],
+          answer: "D",
+          hint: `对照四大操作铁律逐一排查：锥形瓶<strong>严禁润洗</strong>，滴定管<strong>必须润洗</strong>，指示剂<strong>禁用石蕊</strong>，眼睛盯<strong>锥形瓶颜色</strong>！`,
+          hintTex: null,
+          ansBody: `仅 <strong>⑥ 左手控活塞、右手摇瓶</strong>正确；①③⑤⑦ 全踩经典雷区，秒选 <strong>D</strong>！`,
+          ansTex: "ex1_ans",
+        },
+        practice_q2_ungraduated: {
+          source: "菁师帮真题库 · 滴定管结构高频题（题组一 Q2）",
+          stem: `在 ${inl("ml_25")} 酸式滴定管中加入 ${inl("c_010")} ${inl("HCl")}，液面恰好在 ${inl("ml_5")} 刻度处。若将管中溶液<strong>全部放出</strong>并收集，所得盐酸体积（ ）`,
+          cols2: true,
+          options: [
+            { k: "A", t: `等于 ${inl("ml_20")}` },
+            { k: "B", t: `等于 ${inl("ml_5")}` },
+            { k: "C", t: `大于 ${inl("ml_20")}` },
+            { k: "D", t: `小于 ${inl("ml_20")}` },
+          ],
+          answer: "C",
+          hint: `切勿只做 25 − 5 = 20！回想滴定管结构：<strong>最大刻度线（25.00）下方至尖嘴段没有刻度</strong>，但充满溶液！`,
+          hintTex: "ex2_hint",
+          ansBody: `刻度段内已占 20.00 mL，再加上尖嘴无刻度段的液体，全部放出总体积必然<strong>大于 20.00 mL</strong>，选 <strong>C</strong>！`,
+          ansTex: "ex2_ans",
+        },
+        practice_q3_error: {
+          source: "菁师帮真题库 · 北京重点校期中 & 鲁科版 Q7",
+          stem: `用标准 ${inl("NaOH")} 溶液滴定未知浓度 ${inl("HCl")} 时，下列操作会使测得盐酸浓度<strong>偏低</strong>的是（ ）`,
+          cols2: false,
+          options: [
+            { k: "A", t: `碱式滴定管水洗后直接注入标准 ${inl("NaOH")} 溶液` },
+            { k: "B", t: `碱式滴定管尖嘴初有气泡，滴定后气泡消失` },
+            { k: "C", t: `记录碱液体积时，滴定前平视、滴定后俯视凹液面` },
+            { k: "D", t: `锥形瓶用蒸馏水洗净后，直接装入待测盐酸` },
+          ],
+          answer: "C",
+          hint: `全部回归 ${inl("v_std")}：A（未润洗稀释）、B（气泡消失）均使 ${inl("v_std")} 偏大→偏高；D 锥形瓶留水无影响；看 C 终俯视！`,
+          hintTex: "ex3_hint",
+          ansBody: `滴定后俯视使 ${inl("v_final")} 读数偏小，消耗体积 ${inl("v_std")} 偏小，故测得盐酸浓度<strong>偏低</strong>，选 <strong>C</strong>！`,
+          ansTex: "ex3_ans",
+        },
+        practice_q4_gaokao2026: {
+          source: "2026·江西高考真题（菁师帮 199727 汇编 Q1）",
+          stem: `用 ${inl("HCl")} 溶液滴定硼砂（${inl("borax")}）标准溶液（反应生成弱酸 ${inl("H3BO3")}），下列说法<strong>正确</strong>的是（ ）`,
+          cols2: false,
+          options: [
+            { k: "A", t: `滴定开始前，锥形瓶需用硼砂标准溶液润洗` },
+            { k: "B", t: `以酚酞为指示剂，滴定终点时溶液由无色变为红色` },
+            { k: "C", t: `终点生成弱酸 ${inl("H3BO3")} 显弱酸性，应选用甲基橙（${inl("range_mo")}）` },
+            { k: "D", t: `可用碱式滴定管盛装标准 ${inl("HCl")} 溶液进行滴定` },
+          ],
+          answer: "C",
+          hint: `强酸滴弱碱盐（硼砂），等当点生成弱酸 ${inl("H3BO3")}（弱酸性），立刻对应「强酸弱碱选甲基橙」！`,
+          hintTex: "ex4_hint",
+          ansBody: `A 锥形瓶禁润洗；B 酚酞不覆盖酸性终点且方向反了；D 盐酸腐蚀橡胶管须用酸式管。仅 <strong>C</strong> 正确！`,
+          ansTex: "ex4_ans",
+        },
+        practice_q5_data_calc: {
+          source: "菁师帮真题库 · 北京重点校期中汇编 & 鲁科版 Q4",
+          stem: `用 ${inl("conc_01")} 盐酸滴定 ${inl("ml_25")} 未知 ${inl("NaOH")}，四次消耗体积为 <strong>20.00、19.99、24.10、20.01 mL</strong>，则 ${inl("NaOH")} 浓度为（ ）`,
+          cols2: true,
+          options: [
+            { k: "A", t: `0.0841 mol·L⁻¹` },
+            { k: "B", t: `${inl("c_00800")}` },
+            { k: "C", t: `0.1250 mol·L⁻¹` },
+            { k: "D", t: `0.080 mol·L⁻¹` },
+          ],
+          answer: "B",
+          hint: `第一步必须<strong>排查离群异常数据</strong>！第 3 组 24.10 mL 误差超 4 mL 应果断舍弃，再取其余三组平均！`,
+          hintTex: "ex5_hint",
+          ansBody: `舍弃异常值后均值 20.00 mL，且题目数据均为四位有效数字，结果须写 <strong>0.0800</strong>（排除 D），选 <strong>B</strong>！`,
+          ansTex: "ex5_ans",
+        },
+        practice_q6_curve_ka: {
+          source: "2026·北京北师大实验中学高二期末（菁师帮 194391 Q1）",
+          stem: `用 ${inl("c_010")} ${inl("NaOH")} 滴定 ${inl("ml_10")} 弱酸 ${inl("HA")}（起点 pH≈3），至 V = 20.00 mL 达等当点 b。下列说法<strong>不正确</strong>的是（ ）`,
+          cols2: false,
+          options: [
+            { k: "A", t: `该弱酸 ${inl("HA")} 的初始浓度为 ${inl("c_020")}` },
+            { k: "B", t: `滴定全过程均满足电荷守恒：${inl("charge_bal")}` },
+            { k: "C", t: `该温度下 ${inl("HA")} 的电离常数 ${inl("Ka_val")}` },
+            { k: "D", t: `本实验应选用甲基橙作滴定终点指示剂` },
+          ],
+          answer: "D",
+          hint: `先由等当点算 ${inl("c_020")} 与 ${inl("Ka_val")}；再看滴定类型——<strong>强碱滴弱酸</strong>，终点生成 ${inl("NaA")} 呈什么性？`,
+          hintTex: "ex6_hint",
+          ansBody: `A、B、C 全部正确！强碱滴弱酸终点生成 ${inl("NaA")} 水解显<strong>碱性</strong>，必须选<strong>酚酞</strong>而非甲基橙，故不正确的选 <strong>D</strong>！`,
+          ansTex: "ex6_ans",
+        },
+      };
+
       // Subtitle keyword highlighter (Ivory Academic Editorial semantic colors)
       const SUB_HIGHLIGHTS = [
         ["酸式滴定管", "hl-blue"], ["酸式管", "hl-blue"], ["玻璃活塞", "hl-blue"],
@@ -806,11 +1065,15 @@
       const viewHero = document.getElementById("view-hero");
       const viewSplit = document.getElementById("view-split");
       const viewSyn = document.getElementById("view-synthesis");
+      const viewEx = document.getElementById("view-exercise");
       const canvasHero = document.getElementById("canvas-hero");
       const overlayHero = document.getElementById("overlay-hero");
       const canvasSplit = document.getElementById("canvas-split");
       const overlaySplit = document.getElementById("overlay-split");
+      const canvasEx = document.getElementById("canvas-ex");
+      const overlayEx = document.getElementById("overlay-ex");
       const notesPane = document.getElementById("notes-pane");
+      const exRightPane = document.getElementById("ex-right-pane");
 
       // Populate Hero formula once
       document.getElementById("hero-formula-tex").innerHTML = TEX.hero_core || "";
@@ -853,6 +1116,39 @@
           .join("");
       }
 
+      let renderedExBeatId = null;
+
+      function ensureExerciseCard(beatId) {
+        if (renderedExBeatId === beatId) return;
+        renderedExBeatId = beatId;
+        const ex = EXERCISES[beatId];
+        if (!ex) return;
+        exRightPane.innerHTML = `
+          <div class="ex-problem-card">
+            <div class="ex-meta-row">
+              <div class="ex-source-pill">${ex.source}</div>
+              <div class="ex-status-pill ex-status-pause" id="ex-status-pill">⏸ 建议暂停思考</div>
+            </div>
+            <div class="ex-stem">${ex.stem}</div>
+            <div class="ex-options ${ex.cols2 ? "cols-2" : ""}">
+              ${ex.options
+                .map((o) => `<div class="ex-opt" id="ex-opt-${o.k}"><strong>${o.k}.</strong> ${o.t}</div>`)
+                .join("")}
+            </div>
+          </div>
+          <div class="ex-hint-card" id="ex-hint-card">
+            <div class="ex-box-title" style="color:var(--gold)">💡 思路点拨与排雷关键</div>
+            <div class="ex-box-body">${ex.hint}</div>
+            ${ex.hintTex ? `<div class="ex-tex">${TEX[ex.hintTex] || ""}</div>` : ""}
+          </div>
+          <div class="ex-ans-card" id="ex-ans-card">
+            <div class="ex-box-title" style="color:var(--emerald)">✓ 正确答案：${ex.answer} · 权威解析</div>
+            <div class="ex-box-body">${ex.ansBody}</div>
+            ${ex.ansTex ? `<div class="ex-tex">${TEX[ex.ansTex] || ""}</div>` : ""}
+          </div>
+        `;
+      }
+
       // Pure deterministic seek function
       window.__seekTo = function (timeSec) {
         const total = DATA.duration;
@@ -890,6 +1186,7 @@
         viewHero.classList.toggle("active", beat.view === "view-hero");
         viewSplit.classList.toggle("active", beat.view === "view-split");
         viewSyn.classList.toggle("active", beat.view === "view-synthesis");
+        viewEx.classList.toggle("active", beat.view === "view-exercise");
 
         if (beat.view === "view-hero") {
           window.renderTitrationCanvas(canvasHero, overlayHero, beat.id, localP, 1040, 417);
@@ -913,6 +1210,39 @@
             const revealed = i <= activeSegIdx;
             el.style.opacity = revealed ? "1" : "0.25";
             el.classList.toggle("syn-lit", i === activeSegIdx || activeSegIdx === 3);
+          }
+        } else if (beat.view === "view-exercise") {
+          window.renderTitrationCanvas(canvasEx, overlayEx, beat.id, localP, 608, 496);
+          ensureExerciseCard(beat.id);
+          const ex = EXERCISES[beat.id];
+          const statusEl = document.getElementById("ex-status-pill");
+          const hintEl = document.getElementById("ex-hint-card");
+          const ansEl = document.getElementById("ex-ans-card");
+
+          const showHint = localP >= 0.36;
+          const showAns = localP >= 0.64;
+
+          if (statusEl) {
+            if (!showHint) {
+              statusEl.className = "ex-status-pill ex-status-pause";
+              statusEl.textContent = "⏸ 建议暂停 5 秒自行作答";
+            } else if (!showAns) {
+              statusEl.className = "ex-status-pill ex-status-hint";
+              statusEl.textContent = "💡 思路提示已展开";
+            } else {
+              statusEl.className = "ex-status-pill ex-status-solved";
+              statusEl.textContent = `✓ 已揭晓答案：${ex ? ex.answer : ""}`;
+            }
+          }
+          if (hintEl) hintEl.style.opacity = showHint ? "1" : "0.14";
+          if (ansEl) ansEl.style.opacity = showAns ? "1" : "0.12";
+          if (ex) {
+            for (const o of ex.options) {
+              const optEl = document.getElementById(`ex-opt-${o.k}`);
+              if (!optEl) continue;
+              optEl.classList.toggle("opt-correct", showAns && o.k === ex.answer);
+              optEl.classList.toggle("opt-dim", showAns && o.k !== ex.answer);
+            }
           }
         }
       };

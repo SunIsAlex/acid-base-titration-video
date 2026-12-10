@@ -2522,6 +2522,687 @@
     ov.tex(gx0 + gw - 30, gy0 + gh + 28, "vol_axis_gen", { size: 14, color: PAL.inkSub, align: "right" });
   }
 
+  // =========================================================================
+  // PRACTICE Q1: 4-POINT OPERATION DIAGNOSTIC BOARD (608 x 496)
+  // =========================================================================
+  function renderPracticeQ1Ops(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+    const reveal = p >= 0.38;
+
+    const boxes = [
+      { id: "①", x: 26, y: 54, w: 268, h: 196, title: "锥形瓶用待测液润洗", ok: false, reason: "待测物偏多 · 严禁润洗" },
+      { id: "③", x: 314, y: 54, w: 268, h: 196, title: "加石蕊作指示剂", ok: false, reason: "变色 5.0–8.0 模糊 · 不用" },
+      { id: "⑤", x: 26, y: 274, w: 268, h: 196, title: "酸式管水洗后直接装酸", ok: false, reason: "水膜稀释标准酸 · 必润洗" },
+      { id: "⑦", x: 314, y: 274, w: 268, h: 196, title: "两眼紧盯滴定管液面", ok: false, reason: "应紧盯锥形瓶内变色！" },
+    ];
+
+    boxes.forEach((b, idx) => {
+      const boxRevealed = reveal && p >= 0.38 + idx * 0.08;
+      drawRoundedRect(ctx, b.x, b.y, b.w, b.h, 12);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = boxRevealed ? PAL.crimson : "#D4CBB8";
+      ctx.lineWidth = boxRevealed ? 2.4 : 1.5;
+      ctx.stroke();
+
+      const cx = b.x + b.w / 2;
+      const cy = b.y + 104;
+      if (idx === 0) {
+        drawConicalFlask(ctx, cx, cy + 44, 0.72, {
+          liquidFill: "rgba(18, 134, 92, 0.28)",
+          liquidLevel: 0.45,
+          whiteTile: true,
+          highlightStroke: boxRevealed ? PAL.crimson : PAL.glassStroke,
+        });
+      } else if (idx === 1) {
+        // Litmus wide blurry bar
+        const g = ctx.createLinearGradient(cx - 88, 0, cx + 88, 0);
+        g.addColorStop(0, "#DC2626");
+        g.addColorStop(0.5, "#7C3AED");
+        g.addColorStop(1, "#2563EB");
+        drawRoundedRect(ctx, cx - 88, cy - 16, 176, 32, 8);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = PAL.glassStroke;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else if (idx === 2) {
+        drawBurette(ctx, cx, cy - 66, 98, {
+          kind: "acid",
+          width: 16,
+          fillFrac: 0.65,
+          liquidColor: "rgba(26, 88, 158, 0.24)",
+          tipHeight: 28,
+          showScale: false,
+        });
+      } else {
+        drawEye(ctx, cx - 44, cy - 18, 0.15, boxRevealed ? PAL.crimson : PAL.blue);
+        drawArrow(ctx, cx - 18, cy - 18, cx + 52, cy - 18, boxRevealed ? PAL.crimson : PAL.blue, 2.2, 7, true);
+        if (boxRevealed) {
+          drawArrow(ctx, cx - 22, cy - 2, cx + 46, cy + 36, PAL.emerald, 2.4, 8, false);
+        }
+      }
+
+      ov.html(cx, b.y + 24, `<b>${b.id} ${b.title}</b>`, { size: 14, color: PAL.ink });
+      if (boxRevealed) {
+        ov.html(cx, b.y + b.h - 22, `<span style="color:${PAL.crimson}">✗ ${b.reason}</span>`, {
+          size: 12.5,
+          bold: true,
+          pill: true,
+          pillBg: PAL.crimsonTint,
+          pillBorder: PAL.crimson,
+          pad: "2px 8px",
+        });
+      }
+    });
+
+    ov.html(304, 24, reveal ? `<span style="color:${PAL.emerald}">⑥ 左手控活塞、右手摇瓶 ✓ · 其余四项全错！</span>` : "真题操作逐项排雷图", {
+      size: 14.5,
+      bold: true,
+      color: PAL.blue,
+      pill: true,
+    });
+  }
+
+  // =========================================================================
+  // PRACTICE Q2: UNGRADUATED TIP VOLUME DRAIN (608 x 496)
+  // =========================================================================
+  function renderPracticeQ2Ungraduated(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+
+    const drain1 = ease(segP(p, 0.36, 0.66)); // drains 5.00 -> 25.00 (20.00 mL)
+    const drain2 = ease(segP(p, 0.66, 0.90)); // drains ungraduated tip!
+
+    const bx = 196, bw = 42;
+    const topY = 58, scaleTop = 78, scaleBot = 298, bodyBot = 318, tipEnd = 398;
+    const valToY = (v) => lerp(scaleTop, scaleBot, v / 25.0);
+    const curLiqY = drain2 > 0.01 ? lerp(scaleBot, tipEnd - 6, drain2) : lerp(valToY(5), scaleBot, drain1);
+
+    // Liquid inside burette
+    ctx.fillStyle = "rgba(26, 88, 158, 0.28)";
+    if (curLiqY < bodyBot) {
+      ctx.fillRect(bx - bw / 2 + 2, curLiqY, bw - 4, bodyBot - curLiqY);
+    }
+    // Ungraduated bottom tip liquid (highlighted crimson!)
+    ctx.fillStyle = drain2 > 0.05 ? "rgba(204, 54, 58, 0.42)" : "rgba(204, 54, 58, 0.25)";
+    const tipLiqTop = Math.max(scaleBot, curLiqY);
+    ctx.beginPath();
+    ctx.moveTo(bx - bw / 2 + 2, Math.min(bodyBot, tipLiqTop));
+    ctx.lineTo(bx - 6, tipEnd);
+    ctx.lineTo(bx + 6, tipEnd);
+    ctx.lineTo(bx + bw / 2 - 2, Math.min(bodyBot, tipLiqTop));
+    ctx.closePath();
+    ctx.fill();
+
+    // Burette glass walls
+    ctx.strokeStyle = PAL.glassStroke;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(bx - bw / 2, topY);
+    ctx.lineTo(bx - bw / 2, bodyBot);
+    ctx.lineTo(bx - 6, tipEnd);
+    ctx.moveTo(bx + bw / 2, topY);
+    ctx.lineTo(bx + bw / 2, bodyBot);
+    ctx.lineTo(bx + 6, tipEnd);
+    ctx.stroke();
+
+    // Stopcock on tip
+    ctx.fillStyle = "#E2E8F0";
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 1.6;
+    drawRoundedRect(ctx, bx - 16, 344, 32, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Scale 0 -> 25 mL
+    ctx.fillStyle = PAL.ink;
+    ctx.font = "700 12px 'DejaVu Sans', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let v = 0; v <= 25; v += 1) {
+      const y = valToY(v);
+      const isMaj = v % 5 === 0;
+      ctx.strokeStyle = isMaj ? PAL.ink : PAL.inkSub;
+      ctx.lineWidth = isMaj ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(bx + bw / 2, y);
+      ctx.lineTo(bx + bw / 2 - (isMaj ? 16 : 8), y);
+      ctx.stroke();
+      if (isMaj) ctx.fillText(String(v), bx - bw / 2 - 8, y);
+    }
+
+    // Highlight bracket for 5..25 (20.00 mL) and below 25 (ungraduated!)
+    ctx.strokeStyle = PAL.blue;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(bx + 32, valToY(5));
+    ctx.lineTo(bx + 42, valToY(5));
+    ctx.lineTo(bx + 42, scaleBot);
+    ctx.lineTo(bx + 32, scaleBot);
+    ctx.stroke();
+
+    ctx.strokeStyle = PAL.crimson;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(bx + 32, scaleBot + 3);
+    ctx.lineTo(bx + 42, scaleBot + 3);
+    ctx.lineTo(bx + 42, tipEnd);
+    ctx.lineTo(bx + 32, tipEnd);
+    ctx.stroke();
+
+    // Receiving Measuring Cylinder on right
+    const cx = 468, cw = 66, cTop = 152, cBot = 424;
+    const collectedMl = 20.0 * drain1 + 2.4 * drain2;
+    const cylLiqY = lerp(cBot, cTop + 26, clamp(collectedMl / 25.0, 0, 1));
+    const y20 = lerp(cBot, cTop + 26, 20.0 / 25.0);
+
+    // Blue 20 mL portion + Crimson extra tip portion!
+    const yBlueTop = lerp(cBot, cTop + 26, (20.0 * drain1) / 25.0);
+    ctx.fillStyle = "rgba(26, 88, 158, 0.30)";
+    ctx.fillRect(cx - cw / 2 + 2, yBlueTop, cw - 4, cBot - yBlueTop);
+    if (drain2 > 0.01) {
+      ctx.fillStyle = "rgba(204, 54, 58, 0.45)";
+      ctx.fillRect(cx - cw / 2 + 2, cylLiqY, cw - 4, yBlueTop - cylLiqY);
+    }
+    ctx.strokeStyle = PAL.glassStroke;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - cw / 2, cTop);
+    ctx.lineTo(cx - cw / 2, cBot);
+    ctx.lineTo(cx + cw / 2, cBot);
+    ctx.lineTo(cx + cw / 2, cTop);
+    ctx.stroke();
+    // 20 mL dashed mark
+    ctx.strokeStyle = PAL.emerald;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx - cw / 2 - 14, y20);
+    ctx.lineTo(cx + cw / 2 + 14, y20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ov.html(196, 30, "25 mL 酸式滴定管（初液面 5.00 mL）", { size: 14.5, bold: true, color: PAL.blue, pill: true });
+    ov.html(bx + 104, (valToY(5) + scaleBot) / 2, `<span style="color:${PAL.blue}">刻度段 = 20.00 mL</span>`, { size: 13.5, bold: true });
+    ov.html(bx + 104, (scaleBot + tipEnd) / 2, `<span style="color:${PAL.crimson}">尖嘴无刻度<br>+ V尖嘴 &gt; 0</span>`, {
+      size: 13.5,
+      bold: true,
+      pill: true,
+      pillBg: PAL.crimsonTint,
+      pillBorder: PAL.crimson,
+    });
+    ov.html(cx, 122, `量筒收集总体积：<b style="color:${collectedMl > 20.05 ? PAL.crimson : PAL.blue}">${collectedMl.toFixed(2)} mL</b>`, {
+      size: 14,
+      pill: true,
+      pillBorder: collectedMl > 20.05 ? PAL.crimson : PAL.blue,
+    });
+    ov.html(cx + 66, y20, `<span style="color:${PAL.emerald}">20 mL</span>`, { size: 12.5, bold: true });
+    ov.html(cx, 456, collectedMl > 20.05 ? `<span style="color:${PAL.emerald}">✓ 全部放出必然 &gt; 20.00 mL！</span>` : "量筒收集液面", {
+      size: 13.5,
+      bold: true,
+      pill: true,
+    });
+  }
+
+  // =========================================================================
+  // PRACTICE Q3: 4-OPTION ERROR METER + PARALLAX PROOF (608 x 496)
+  // =========================================================================
+  function renderPracticeQ3Error(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+    const rev = p >= 0.38;
+
+    const rows = [
+      { opt: "A", label: "碱式管未用标准液润洗", dir: +1, verdict: "V标↑ → c(HCl) 偏高", col: PAL.crimson },
+      { opt: "B", label: "尖嘴初有气泡、终消失", dir: +1, verdict: "V标↑ → c(HCl) 偏高", col: PAL.crimson },
+      { opt: "C", label: "初平视、滴定后俯视", dir: -1, verdict: "V终↓ → c(HCl) 偏低 ✓", col: PAL.emerald },
+      { opt: "D", label: "锥形瓶水洗后留蒸馏水", dir: 0, verdict: "n(HCl)不变 → 无影响", col: PAL.inkMuted },
+    ];
+
+    const midX = 312;
+    // Vertical zero baseline
+    ctx.strokeStyle = PAL.inkSub;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(midX, 68);
+    ctx.lineTo(midX, 344);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    rows.forEach((r, i) => {
+      const y = 92 + i * 64;
+      const barP = rev ? ease(segP(p, 0.38 + i * 0.08, 0.50 + i * 0.08)) : 0;
+      const barLen = r.dir * 84 * barP;
+
+      drawRoundedRect(ctx, 24, y - 22, 560, 48, 10);
+      ctx.fillStyle = rev && r.opt === "C" ? PAL.emeraldTint : "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = rev && r.opt === "C" ? PAL.emerald : "#D8D1C4";
+      ctx.lineWidth = rev && r.opt === "C" ? 2.2 : 1.3;
+      ctx.stroke();
+
+      if (Math.abs(barLen) > 2) {
+        ctx.fillStyle = r.col;
+        drawRoundedRect(ctx, barLen > 0 ? midX : midX + barLen, y - 10, Math.abs(barLen), 20, 5);
+        ctx.fill();
+      } else if (rev && r.dir === 0 && barP > 0.2) {
+        ctx.fillStyle = PAL.inkMuted;
+        ctx.beginPath();
+        ctx.arc(midX, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ov.html(126, y, `<b>${r.opt}.</b> ${r.label}`, { size: 13.5, color: PAL.ink, align: "center" });
+      if (barP > 0.3) {
+        ov.html(492, y, `<span style="color:${r.col}"><b>${r.verdict}</b></span>`, { size: 13, align: "center" });
+      }
+    });
+
+    // Bottom spotlight: Why Option C (终俯视) makes V_final smaller
+    drawRoundedRect(ctx, 24, 366, 560, 108, 12);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = rev ? PAL.emerald : PAL.blue;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const eyeX = 110, eyeY = 394, menX = 250, menY = 428;
+    drawEye(ctx, eyeX, eyeY, Math.atan2(menY - eyeY, menX - eyeX), PAL.crimson);
+    ctx.strokeStyle = PAL.crimson;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(eyeX + 18, eyeY);
+    ctx.lineTo(menX, menY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Front wall vertical line
+    ctx.strokeStyle = PAL.glassStroke;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(214, 380);
+    ctx.lineTo(214, 462);
+    ctx.stroke();
+    ctx.fillStyle = PAL.crimson;
+    ctx.beginPath();
+    ctx.arc(214, lerp(eyeY, menY, (214 - eyeX) / (menX - eyeX)), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PAL.emerald;
+    ctx.beginPath();
+    ctx.arc(menX, menY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ov.html(304, 34, "滴定误差方向定量判定图", { size: 15.5, bold: true, color: PAL.blue, pill: true });
+    ov.html(midX, 58, "真值基准", { size: 12, color: PAL.inkSub });
+    ov.html(424, 420, `滴定后俯视 → 前壁交点靠上<br><span style="color:${PAL.emerald}"><b>${diagSvg("v_final")} 偏小 → ${diagSvg("v_std")} 偏小 → ${diagSvg("c_unk")} 偏低！</b></span>`, {
+      size: 14,
+    });
+  }
+
+  // =========================================================================
+  // PRACTICE Q4: 2026 JIANGXI GAOKAO BORAX TITRATION CURVE (608 x 496)
+  // =========================================================================
+  function renderPracticeQ4Gaokao2026(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+
+    const gx0 = 76, gy0 = 56, gw = 492, gh = 368;
+    drawRoundedRect(ctx, gx0 - 24, gy0 - 22, gw + 44, gh + 64, 12);
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(210,200,184,0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const toX = (v) => gx0 + (v / 20) * gw;
+    const toY = (ph) => gy0 + gh - (ph / 14) * gh;
+
+    // Indicator bands
+    ctx.fillStyle = "rgba(217, 59, 107, 0.18)";
+    ctx.fillRect(gx0, toY(10.0), gw, toY(8.2) - toY(10.0));
+    ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+    ctx.fillRect(gx0, toY(4.4), gw, toY(3.1) - toY(4.4));
+
+    // Grid & axes
+    ctx.strokeStyle = "rgba(180,172,158,0.3)";
+    ctx.lineWidth = 1;
+    for (let ph = 2; ph <= 14; ph += 2) {
+      ctx.beginPath();
+      ctx.moveTo(gx0, toY(ph));
+      ctx.lineTo(gx0 + gw, toY(ph));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx0, gy0 - 6);
+    ctx.lineTo(gx0, gy0 + gh);
+    ctx.lineTo(gx0 + gw + 8, gy0 + gh);
+    ctx.stroke();
+
+    ctx.fillStyle = PAL.inkSub;
+    ctx.font = "600 11px 'DejaVu Sans', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let ph = 0; ph <= 14; ph += 2) ctx.fillText(String(ph), gx0 - 8, toY(ph));
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let v = 0; v <= 20; v += 5) ctx.fillText(String(v), toX(v), gy0 + gh + 6);
+
+    // Borax + HCl -> H3BO3 titration curve (equivalence at V = 10.00 mL, pH ~ 5.1)
+    const phBorax = (v) => phStrongAcidWeakBase(v * 2.0) - 0.18;
+    const maxV = lerp(1.0, 18.0, ease(segP(p, 0.05, 0.72)));
+
+    ctx.strokeStyle = PAL.blue;
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 320; i++) {
+      const v = (i / 320) * maxV;
+      const y = toY(clamp(phBorax(v), 0.8, 13.5));
+      if (i === 0) ctx.moveTo(toX(v), y);
+      else ctx.lineTo(toX(v), y);
+    }
+    ctx.stroke();
+
+    const rev = p >= 0.38;
+    if (maxV >= 10.0) {
+      ctx.strokeStyle = PAL.emerald;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(toX(10), toY(6.5));
+      ctx.lineTo(toX(10), gy0 + gh);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = PAL.emerald;
+      ctx.beginPath();
+      ctx.arc(toX(10), toY(5.1), 7, 0, Math.PI * 2);
+      ctx.fill();
+      ov.html(toX(13.2), toY(6.35), `终点生成 ${diagSvg("H3BO3")} (pH ≈ 5.1)`, {
+        size: 13.5,
+        bold: true,
+        color: PAL.emerald,
+        pill: true,
+        pillBorder: PAL.emerald,
+      });
+    }
+
+    ov.html(toX(15.2), toY(9.1), rev ? `<span style="color:${PAL.crimson}">✗ 酚酞 (8.2–10.0) 过早变色</span>` : `<span style="color:${PAL.pink}">酚酞 8.2–10.0</span>`, {
+      size: 13,
+      bold: true,
+      pill: rev,
+      pillBorder: PAL.crimson,
+    });
+    ov.html(toX(15.2), toY(3.75), rev ? `<span style="color:${PAL.emerald}">✓ 甲基橙 (3.1–4.4) 精准命中</span>` : `<span style="color:${PAL.gold}">甲基橙 3.1–4.4</span>`, {
+      size: 13,
+      bold: true,
+      pill: rev,
+      pillBorder: PAL.emerald,
+    });
+    ov.html(toX(6.5), toY(12.2), `${diagSvg("HCl")} 滴定硼砂 ${diagSvg("borax")}`, {
+      size: 14,
+      bold: true,
+      color: PAL.blue,
+      pill: true,
+    });
+    ov.tex(gx0 - 4, gy0 - 14, "pH", { size: 14.5, color: PAL.ink });
+    ov.html(gx0 + gw - 36, gy0 + gh + 28, `V(${diagSvg("HCl")}) / mL`, { size: 13.5, color: PAL.inkSub });
+  }
+
+  // =========================================================================
+  // PRACTICE Q5: OUTLIER REJECTION & 4-SIG-FIG BAR CHART (608 x 496)
+  // =========================================================================
+  function renderPracticeQ5DataCalc(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+
+    const trials = [
+      { idx: "第 1 次", v0: "0.10", v1: "20.10", dv: 20.00, outlier: false },
+      { idx: "第 2 次", v0: "3.21", v1: "23.20", dv: 19.99, outlier: false },
+      { idx: "第 3 次", v0: "4.22", v1: "28.32", dv: 24.10, outlier: true },
+      { idx: "第 4 次", v0: "2.22", v1: "22.23", dv: 20.01, outlier: false },
+    ];
+
+    const gx0 = 76, gy0 = 78, gw = 486, gh = 286;
+    drawRoundedRect(ctx, 32, 46, 544, 344, 12);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = "#D8D1C4";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const toY = (v) => gy0 + gh - ((v - 16.0) / 10.0) * gh; // 16 -> 26 mL range!
+    const grow = ease(segP(p, 0.05, 0.32));
+    const slash = ease(segP(p, 0.38, 0.56));
+    const meanLine = ease(segP(p, 0.56, 0.72));
+
+    // Axes
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(gx0, gy0);
+    ctx.lineTo(gx0, gy0 + gh);
+    ctx.lineTo(gx0 + gw, gy0 + gh);
+    ctx.stroke();
+
+    ctx.fillStyle = PAL.inkSub;
+    ctx.font = "600 11px 'DejaVu Sans', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let v = 16; v <= 26; v += 2) {
+      const y = toY(v);
+      ctx.fillText(v + " mL", gx0 - 8, y);
+      ctx.strokeStyle = "rgba(180,172,158,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx0, y);
+      ctx.lineTo(gx0 + gw, y);
+      ctx.stroke();
+    }
+
+    // Bars
+    const bw = 72;
+    trials.forEach((tr, i) => {
+      const cx = gx0 + 68 + i * 116;
+      const topY = lerp(gy0 + gh, toY(tr.dv), grow);
+      const col = tr.outlier ? (slash > 0.1 ? "rgba(204,54,58,0.32)" : PAL.crimson) : PAL.blue;
+      drawRoundedRect(ctx, cx - bw / 2, topY, bw, gy0 + gh - topY, 6);
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      // Animated crimson cross-out on outlier trial #3!
+      if (tr.outlier && slash > 0.05) {
+        ctx.strokeStyle = PAL.crimson;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 42, topY + 14);
+        ctx.lineTo(lerp(cx - 42, cx + 42, slash), lerp(topY + 14, gy0 + gh - 16, slash));
+        ctx.moveTo(cx + 42, topY + 14);
+        ctx.lineTo(lerp(cx + 42, cx - 42, slash), lerp(topY + 14, gy0 + gh - 16, slash));
+        ctx.stroke();
+        ov.html(cx, topY - 26, `<span style="color:${PAL.crimson}">离群异常 · 舍弃!</span>`, {
+          size: 13,
+          bold: true,
+          pill: true,
+          pillBg: PAL.crimsonTint,
+          pillBorder: PAL.crimson,
+        });
+      } else {
+        ov.html(cx, topY - 14, `<b>${tr.dv.toFixed(2)}</b>`, { size: 13.5, color: tr.outlier ? PAL.crimson : PAL.blue });
+      }
+      ov.html(cx, gy0 + gh + 16, tr.idx, { size: 13, color: PAL.inkSub });
+    });
+
+    // Emerald mean line at 20.00 mL
+    if (meanLine > 0.05) {
+      const yMean = toY(20.0);
+      ctx.strokeStyle = PAL.emerald;
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([7, 4]);
+      ctx.beginPath();
+      ctx.moveTo(gx0, yMean);
+      ctx.lineTo(lerp(gx0, gx0 + gw, meanLine), yMean);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ov.html(gx0 + 132, yMean - 22, `<span style="color:${PAL.emerald}">有效均值 ${diagSvg("v_bar")}</span>`, {
+        size: 13.5,
+        bold: true,
+        pill: true,
+        pillBg: PAL.emeraldTint,
+        pillBorder: PAL.emerald,
+      });
+    }
+
+    // Bottom calculation highlight strip
+    drawRoundedRect(ctx, 32, 408, 544, 66, 12);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = meanLine > 0.5 ? PAL.emerald : "#D8D1C4";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ov.html(
+      304,
+      441,
+      meanLine > 0.5
+        ? `保留四位有效数字：c(${diagSvg("NaOH")}) = <span style="color:${PAL.emerald}"><b>${diagSvg("c_00800")}</b></span>（排除 3 位有效数字 D）`
+        : "先排查异常值，再对有效数据求平均！",
+      { size: 14, bold: true, color: PAL.ink }
+    );
+    ov.html(304, 24, "四次平行滴定消耗体积对比图", { size: 15, bold: true, color: PAL.blue, pill: true });
+  }
+
+  // =========================================================================
+  // PRACTICE Q6: 2026 BEIJING HIGH SCHOOL WEAK ACID HA CURVE & Ka (608 x 496)
+  // =========================================================================
+  function renderPracticeQ6CurveKa(ctx, W, H, p, ov) {
+    drawPaperGrid(ctx, W, H, 28);
+
+    const gx0 = 76, gy0 = 56, gw = 492, gh = 368;
+    drawRoundedRect(ctx, gx0 - 24, gy0 - 22, gw + 44, gh + 64, 12);
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(210,200,184,0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const toX = (v) => gx0 + (v / 30) * gw;
+    const toY = (ph) => gy0 + gh - (ph / 14) * gh;
+
+    // Indicator bands
+    ctx.fillStyle = "rgba(217, 59, 107, 0.18)";
+    ctx.fillRect(gx0, toY(10.0), gw, toY(8.2) - toY(10.0));
+    ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
+    ctx.fillRect(gx0, toY(4.4), gw, toY(3.1) - toY(4.4));
+
+    // Grid & axes
+    ctx.strokeStyle = "rgba(180,172,158,0.3)";
+    ctx.lineWidth = 1;
+    for (let ph = 2; ph <= 14; ph += 2) {
+      ctx.beginPath();
+      ctx.moveTo(gx0, toY(ph));
+      ctx.lineTo(gx0 + gw, toY(ph));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx0, gy0 - 6);
+    ctx.lineTo(gx0, gy0 + gh);
+    ctx.lineTo(gx0 + gw + 8, gy0 + gh);
+    ctx.stroke();
+
+    ctx.fillStyle = PAL.inkSub;
+    ctx.font = "600 11px 'DejaVu Sans', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let ph = 0; ph <= 14; ph += 2) ctx.fillText(String(ph), gx0 - 8, toY(ph));
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let v = 0; v <= 30; v += 5) ctx.fillText(String(v), toX(v), gy0 + gh + 6);
+
+    // Exact pH curve: 10 mL of 0.20 M HA (Ka = 5e-6) titrated by 0.10 M NaOH -> equiv at V = 20 mL!
+    function phHA(v) {
+      const Va = 10.0, Ca = 0.20, Cb = 0.10, Ka = 5e-6, Kw = 1e-14;
+      const Vt = Va + v;
+      const cA = (Ca * Va) / Vt;
+      const cNa = (Cb * v) / Vt;
+      let lo = 1e-14, hi = 1.0;
+      for (let i = 0; i < 60; i++) {
+        const mid = Math.sqrt(lo * hi);
+        if (mid + cNa > Kw / mid + (cA * Ka) / (mid + Ka)) hi = mid;
+        else lo = mid;
+      }
+      return -Math.log10(Math.sqrt(lo * hi));
+    }
+
+    const maxV = lerp(2.0, 28.0, ease(segP(p, 0.05, 0.72)));
+    ctx.strokeStyle = PAL.crimson;
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 340; i++) {
+      const v = (i / 340) * maxV;
+      const y = toY(phHA(v));
+      if (i === 0) ctx.moveTo(toX(v), y);
+      else ctx.lineTo(toX(v), y);
+    }
+    ctx.stroke();
+
+    // Key points: Start (0, 3.0), Half (10, 5.3), Equivalence b (20, 8.85)
+    ctx.fillStyle = PAL.blue;
+    ctx.beginPath();
+    ctx.arc(toX(0), toY(3.0), 6, 0, Math.PI * 2);
+    ctx.fill();
+    ov.html(toX(5.2), toY(2.2), `起点 pH≈3 → ${diagSvg("Ka_val")}`, {
+      size: 12.5,
+      bold: true,
+      color: PAL.blue,
+      pill: true,
+    });
+
+    if (maxV >= 20) {
+      const phB = phHA(20);
+      ctx.strokeStyle = PAL.emerald;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(toX(20), toY(phB));
+      ctx.lineTo(toX(20), gy0 + gh);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = PAL.pink;
+      ctx.beginPath();
+      ctx.arc(toX(20), toY(phB), 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const rev = p >= 0.42;
+      ov.html(toX(10.6), toY(9.1), rev ? `<span style="color:${PAL.emerald}">✓ 必选酚酞 (8.2–10.0)</span>` : `<span style="color:${PAL.pink}">酚酞 8.2–10.0</span>`, {
+        size: 13,
+        bold: true,
+        pill: rev,
+        pillBorder: PAL.emerald,
+      });
+      ov.html(toX(24.5), toY(3.75), rev ? `<span style="color:${PAL.crimson}">✗ 甲基橙禁选!</span>` : `<span style="color:${PAL.gold}">甲基橙 3.1–4.4</span>`, {
+        size: 13,
+        bold: true,
+        pill: rev,
+        pillBorder: PAL.crimson,
+      });
+      ov.html(toX(24.8), toY(7.4), `b 点：${diagSvg("NaA")}<br>水解显碱性 (pH≈8.9)`, {
+        size: 12.5,
+        bold: true,
+        color: PAL.pink,
+        pill: true,
+        pillBorder: PAL.pink,
+      });
+    }
+
+    ov.tex(gx0 - 4, gy0 - 14, "pH", { size: 14.5, color: PAL.ink });
+    ov.tex(gx0 + gw - 30, gy0 + gh + 28, "vol_axis", { size: 14, color: PAL.inkSub, align: "right" });
+  }
+
   // Public dispatcher called synchronously inside window.__seekTo(t)
   window.renderTitrationCanvas = function (canvas, overlayEl, beatId, localP, logicalW, logicalH) {
     if (!canvas) return;
@@ -2568,6 +3249,24 @@
         break;
       case "indicator_selection_rules":
         renderIndicatorSelection(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q1_ops":
+        renderPracticeQ1Ops(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q2_ungraduated":
+        renderPracticeQ2Ungraduated(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q3_error":
+        renderPracticeQ3Error(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q4_gaokao2026":
+        renderPracticeQ4Gaokao2026(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q5_data_calc":
+        renderPracticeQ5DataCalc(ctx, logicalW, logicalH, localP, ov);
+        break;
+      case "practice_q6_curve_ka":
+        renderPracticeQ6CurveKa(ctx, logicalW, logicalH, localP, ov);
         break;
       default:
         drawPaperGrid(ctx, logicalW, logicalH, 28);
