@@ -1,0 +1,8 @@
+# --- remote-video-render ---
+node_modules
+node_modules/
+audio.wav
+build/
+*.mp4
+shard_*.mp4
+concat.txt

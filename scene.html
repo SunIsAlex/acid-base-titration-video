@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>高中化学 · 酸碱中和滴定全解析</title>
+  <style>
+    @font-face {
+      font-family: "EditorialSerif";
+      src: local("Noto Serif CJK SC"), local("Noto Serif SC"), local("Songti SC"), local("STSong"), serif;
+    }
+    @font-face {
+      font-family: "EditorialSans";
+      src: local("Noto Sans CJK SC"), local("Noto Sans SC"), local("PingFang SC"), local("Microsoft YaHei"), sans-serif;
+    }
+
+    :root {
+      --bg-paper: #FAF6ED;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: #D8D1C4;
+      --ink: #1C2230;
+      --ink-sub: #485266;
+      --ink-muted: #7A8290;
+      --blue: #1A589E;
+      --blue-tint: #EBF3FC;
+      --emerald: #12865C;
+      --emerald-tint: #E8F8F0;
+      --crimson: #CC363A;
+      --crimson-tint: #FDECEC;
+      --gold: #C67810;
+      --gold-tint: #FEF6E6;
+      --violet: #6C48A6;
+      --violet-tint: #F2EDFC;
+      --pink: #D93B6B;
+      --pink-tint: #FDF0F5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: "Noto Sans CJK SC", "Noto Sans SC", "EditorialSans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Warm Ivory Academic Paper with Subtle Architectural Drafting Grid + Vignette */
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.22) 0%, rgba(210,196,170,0.18) 100%),
+        linear-gradient(to right, rgba(195, 185, 168, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(195, 185, 168, 0.24) 1px, transparent 1px),
+        linear-gradient(to right, rgba(185, 173, 154, 0.42) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(185, 173, 154, 0.42) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px, 192px 192px, 192px 192px;
+      padding: 36px 72px 24px 72px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP EDITORIAL HEADER (y = 36..150) */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      height: 114px;
+      margin-bottom: 18px;
+    }
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: var(--blue-tint);
+      border: 1.5px solid rgba(26, 88, 158, 0.30);
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .course-kicker {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+    .scene-title {
+      font-family: "Noto Serif CJK SC", "Noto Serif SC", "EditorialSerif", serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .time-readout {
+      font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+    .progress-track {
+      width: 240px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(195, 185, 168, 0.45);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+    }
+
+    /* MAIN CONTENT STAGE (height = 758px, y = 168..926) */
+    .stage-body {
+      position: relative;
+      width: 1776px;
+      height: 758px;
+    }
+    .view {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* Editorial Card Shared Style */
+    .ed-card {
+      background: var(--card-bg);
+      border: 1.6px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: 4px 6px 20px rgba(145, 134, 114, 0.16);
+    }
+
+    /* VIEW 1: HERO (Beat 01) */
+    #view-hero {
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-canvas-card {
+      position: relative;
+      width: 1560px;
+      height: 626px;
+      overflow: hidden;
+    }
+    .hero-canvas {
+      width: 1560px;
+      height: 626px;
+      display: block;
+    }
+    .hero-formula-bar {
+      width: 1560px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 0 36px;
+      border-left: 7px solid var(--blue);
+    }
+    .hero-formula-tag {
+      padding: 8px 18px;
+      border-radius: 10px;
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-size: 20px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-formula-tex {
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+    }
+    .hero-formula-tex svg {
+      max-height: 78px;
+      width: auto;
+      display: block;
+    }
+
+    /* VIEW 2: SPLIT (Beats 02-10) */
+    #view-split {
+      flex-direction: row;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .canvas-pane {
+      position: relative;
+      width: 912px;
+      height: 744px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .split-canvas {
+      width: 912px;
+      height: 744px;
+      display: block;
+    }
+    .canvas-tex-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ov-item {
+      position: absolute;
+      white-space: nowrap;
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+    }
+    .ov-item svg {
+      max-height: 36px;
+      width: auto;
+      vertical-align: middle;
+    }
+    .ov-html {
+      font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    }
+
+    /* Right Pedagogical Notes Column */
+    .notes-pane {
+      width: 836px;
+      height: 744px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .note-step {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-left: 6px solid var(--blue);
+      border-radius: 13px;
+      padding: 11px 18px;
+      box-shadow: 3px 4px 12px rgba(155, 144, 124, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-height: 0;
+      transition: none;
+    }
+    .note-step.theme-emerald { border-left-color: var(--emerald); }
+    .note-step.theme-crimson { border-left-color: var(--crimson); }
+    .note-step.theme-gold { border-left-color: var(--gold); }
+    .note-step.theme-violet { border-left-color: var(--violet); }
+    .note-step.theme-pink { border-left-color: var(--pink); }
+
+    .note-step.active-step {
+      border-color: rgba(26, 88, 158, 0.45);
+      border-left-width: 7px;
+      box-shadow: 0 6px 22px rgba(26, 88, 158, 0.14);
+      background: #FFFFFF;
+    }
+    .note-step.theme-emerald.active-step { border-color: rgba(18, 134, 92, 0.45); box-shadow: 0 6px 22px rgba(18, 134, 92, 0.14); }
+    .note-step.theme-crimson.active-step { border-color: rgba(204, 54, 58, 0.45); box-shadow: 0 6px 22px rgba(204, 54, 58, 0.14); }
+    .note-step.theme-gold.active-step { border-color: rgba(198, 120, 16, 0.45); box-shadow: 0 6px 22px rgba(198, 120, 16, 0.14); }
+    .note-step.theme-pink.active-step { border-color: rgba(217, 59, 107, 0.45); box-shadow: 0 6px 22px rgba(217, 59, 107, 0.14); }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .theme-emerald .step-badge { background: var(--emerald-tint); color: var(--emerald); }
+    .theme-crimson .step-badge { background: var(--crimson-tint); color: var(--crimson); }
+    .theme-gold .step-badge { background: var(--gold-tint); color: var(--gold); }
+    .theme-violet .step-badge { background: var(--violet-tint); color: var(--violet); }
+    .theme-pink .step-badge { background: var(--pink-tint); color: var(--pink); }
+
+    .step-title {
+      font-family: "Noto Serif CJK SC", "Noto Serif SC", serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .step-body {
+      font-size: 17.5px;
+      line-height: 1.44;
+      color: var(--ink-sub);
+    }
+    .step-body strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .inl-math {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 18px;
+    }
+    .inl-math svg {
+      max-height: 24px;
+      width: auto;
+      vertical-align: middle;
+    }
+    .step-tex-box {
+      margin-top: 3px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: #FAF7F0;
+      border: 1px solid #E5DEC9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+    .step-tex-box svg {
+      max-height: 44px;
+      max-width: 100%;
+      width: auto;
+      display: block;
+    }
+
+    /* VIEW 3: SYNTHESIS 2x2 MASTER GRID (Beat 11) */
+    #view-synthesis {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 24px;
+      width: 1776px;
+      height: 744px;
+    }
+    #view-synthesis.active {
+      display: grid;
+    }
+    .syn-card {
+      background: var(--card-bg);
+      border: 1.8px solid var(--card-border);
+      border-top: 7px solid var(--blue);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: 4px 6px 18px rgba(150, 140, 120, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .syn-card.syn-emerald { border-top-color: var(--emerald); }
+    .syn-card.syn-crimson { border-top-color: var(--crimson); }
+    .syn-card.syn-pink { border-top-color: var(--pink); }
+    .syn-card.syn-lit {
+      box-shadow: 0 8px 28px rgba(26, 88, 158, 0.18);
+      background: #FFFFFF;
+    }
+    .syn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .syn-title {
+      font-family: "Noto Serif CJK SC", "Noto Serif SC", serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .syn-num {
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+    .syn-emerald .syn-num { background: var(--emerald-tint); color: var(--emerald); }
+    .syn-crimson .syn-num { background: var(--crimson-tint); color: var(--crimson); }
+    .syn-pink .syn-num { background: var(--pink-tint); color: var(--pink); }
+
+    .syn-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 20px;
+      line-height: 1.48;
+      color: var(--ink-sub);
+    }
+    .syn-list li::before {
+      content: "•";
+      color: var(--blue);
+      font-weight: 900;
+      margin-right: 10px;
+    }
+    .syn-emerald .syn-list li::before { color: var(--emerald); }
+    .syn-crimson .syn-list li::before { color: var(--crimson); }
+    .syn-pink .syn-list li::before { color: var(--pink); }
+
+    .syn-tex {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #FAF7F0;
+      border: 1px solid #E5DEC9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+    }
+    .syn-tex svg {
+      max-height: 56px;
+      width: auto;
+    }
+
+    /* BOTTOM SUBTITLE PILL (y = 942..1054) */
+    .subtitle-zone {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 24px;
+      height: 106px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .subtitle-pill {
+      max-width: 1620px;
+      padding: 14px 34px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #D4CBB8;
+      box-shadow: 0 4px 18px rgba(120, 110, 92, 0.16);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--ink);
+      text-align: center;
+    }
+    .subtitle-pill .hl-blue { color: var(--blue); font-weight: 700; }
+    .subtitle-pill .hl-emerald { color: var(--emerald); font-weight: 700; }
+    .subtitle-pill .hl-crimson { color: var(--crimson); font-weight: 700; }
+    .subtitle-pill .hl-gold { color: var(--gold); font-weight: 700; }
+    .subtitle-pill .hl-pink { color: var(--pink); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- TOP HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <div class="tag-row">
+          <div class="chapter-pill" id="chapter-pill">PART 01 · 滴定的精度奇迹</div>
+          <div class="course-kicker">高中化学 · 选修一 · 水溶液中的离子反应与平衡</div>
+        </div>
+        <h1 class="scene-title" id="scene-title">半滴之差，如何让 pH 瞬间跨越五个单位？</h1>
+      </div>
+      <div class="header-right">
+        <div class="time-readout" id="time-readout">00:00 / 07:28</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE BODY -->
+    <div class="stage-body">
+      <!-- VIEW 1: HERO -->
+      <div class="view" id="view-hero">
+        <div class="ed-card hero-canvas-card">
+          <canvas class="hero-canvas" id="canvas-hero"></canvas>
+          <div class="canvas-tex-overlay" id="overlay-hero"></div>
+        </div>
+        <div class="ed-card hero-formula-bar">
+          <div class="hero-formula-tag">定量核心公式</div>
+          <div class="hero-formula-tex" id="hero-formula-tex"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: SPLIT (Canvas Left + Progressive Editorial Notes Right) -->
+      <div class="view" id="view-split">
+        <div class="ed-card canvas-pane">
+          <canvas class="split-canvas" id="canvas-split"></canvas>
+          <div class="canvas-tex-overlay" id="overlay-split"></div>
+        </div>
+        <div class="notes-pane" id="notes-pane"></div>
+      </div>
+
+      <!-- VIEW 3: SYNTHESIS 2x2 GRID -->
+      <div class="view" id="view-synthesis"></div>
+    </div>
+
+    <!-- SUBTITLE PILL -->
+    <div class="subtitle-zone">
+      <div class="subtitle-pill" id="subtitle-pill"></div>
+    </div>
+  </div>
+
+  <script src="beats_data.js"></script>
+  <script src="latex_svgs.js"></script>
+  <script src="titration_visuals.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = window.__BEATS_DATA__;
+      const TEX = window.__LATEX_SVGS__ || {};
+      const DIAG = window.__DIAG_SVGS__ || {};
+
+      window.__VIDEO_META__ = {
+        width: DATA.width || 1920,
+        height: DATA.height || 1080,
+        fps: DATA.fps || 30,
+        duration: DATA.duration || 448.7,
+      };
+
+      const inl = (k, color) =>
+        `<span class="inl-math" style="${color ? "color:" + color : ""}">${DIAG[k] || k}</span>`;
+
+      // Right-column structured editorial teaching notes for Beats 02–10
+      const SPLIT_NOTES = {
+        apparatus_overview: [
+          {
+            badge: "01", theme: "blue", title: "滴定台基本配置",
+            body: `<strong>铁架台 + 滴定管夹</strong>垂直固定滴定管，下方放置<strong>锥形瓶</strong>与<strong>白纸</strong>，另配<strong>烧杯</strong>与<strong>洗瓶</strong>辅助冲洗。`,
+          },
+          {
+            badge: "02", theme: "blue", title: "滴定管的刻度特征",
+            body: `<strong>0 刻度在最上方</strong>（常见 25 mL / 50 mL），最小分度 0.1 mL，<strong>必须估读至 ${inl("prec_001", "#1A589E")}</strong>。`,
+            tex: "burette_spec",
+          },
+          {
+            badge: "03", theme: "crimson", title: "下端尖嘴无刻度陷阱",
+            body: `50.00 mL 刻度线下方至尖嘴段<strong>没有刻度</strong>，滴定管实际容积大于标称容积，<strong>绝不能放空计量</strong>！`,
+          },
+          {
+            badge: "04", theme: "emerald", title: "锥形瓶与垫白纸",
+            body: `锥形瓶盛放待测液，<strong>底部垫白纸</strong>便于精准观察微弱变色；只用蒸馏水洗净，<strong>严禁润洗</strong>。`,
+            tex: "flask_rule",
+          },
+        ],
+        acid_vs_alkali_burette: [
+          {
+            badge: "01", theme: "blue", title: "酸式滴定管：磨砂玻璃活塞",
+            body: `下端为玻璃活塞控液，专装<strong>酸性溶液</strong>及<strong>强氧化性溶液</strong>（如 ${inl("KMnO4", "#6C48A6")}、${inl("HNO3", "#1A589E")}、溴水、氯化铁）。`,
+            tex: "acid_allowed",
+          },
+          {
+            badge: "02", theme: "crimson", title: "为何酸式管绝对禁装碱液？",
+            body: `玻璃中的 ${inl("SiO2")} 会与强碱 ${inl("OH_minus", "#CC363A")} 反应生成黏性 ${inl("SiO3_2m", "#CC363A")}，将磨砂活塞死死黏住无法转动！`,
+            tex: "glass_corrosion",
+          },
+          {
+            badge: "03", theme: "emerald", title: "碱式滴定管：橡胶管 + 玻璃珠",
+            body: `下端为乳胶管内嵌玻璃珠，专装 ${inl("NaOH", "#12865C")}、${inl("Na2CO3", "#12865C")} 等<strong>碱性溶液</strong>；但<strong>忌酸与强氧化剂</strong>（会腐蚀老化橡胶）。`,
+            tex: "alkali_allowed",
+          },
+        ],
+        burette_prep_rinse: [
+          {
+            badge: "01", theme: "blue", title: "五步准备口诀",
+            body: `<strong>检漏 → 水洗 → 润洗 → 装液 → 排气泡调零</strong>，顺序一步不能乱！`,
+          },
+          {
+            badge: "02", theme: "emerald", title: "检漏关键动作",
+            body: `注少量水直立观察是否渗漏；酸式滴定管需将活塞<strong>旋转 ${inl("deg_180", "#12865C")} 再复检一次</strong>，必要时薄涂凡士林。`,
+          },
+          {
+            badge: "03", theme: "blue", title: "滴定管必须用待装液润洗 2–3 次",
+            body: `每次加 3–5 mL 待装液，倾斜转动润湿整个内壁，再<strong>从下口尖嘴放出</strong>，避免残留水膜稀释标准液。`,
+            tex: "rinse_error",
+          },
+          {
+            badge: "04", theme: "crimson", title: "锥形瓶严禁润洗（高频考点！）",
+            body: `锥形瓶只需蒸馏水洗净，瓶内留有少量蒸馏水<strong>不改变待测物 ${inl("n_unk", "#12865C")}</strong>；若用待测液润洗会导致测定浓度偏高！`,
+            tex: "flask_rinse_error",
+          },
+        ],
+        burette_bubbles_operation: [
+          {
+            badge: "01", theme: "emerald", title: "排气泡神技（酸式 vs 碱式）",
+            body: `酸式管<strong>快速打开活塞</strong>大流量冲出气泡；碱式管将尖嘴<strong>向上弯曲 ${inl("deg_45", "#C67810")}</strong>，轻挤玻璃珠<strong>稍上方</strong>橡胶管，让液流把气泡向上冲出！`,
+          },
+          {
+            badge: "02", theme: "blue", title: "左手控液标准手势",
+            body: `<strong>酸式管</strong>：左手绕过滴定管（拇指在前，食指中指在后轻握活塞柄），防拉出漏液。<br><strong>碱式管</strong>：轻捏玻璃珠<strong>稍上方</strong>橡胶管留缝，<strong>切忌下拉玻璃珠</strong>！`,
+          },
+          {
+            badge: "03", theme: "emerald", title: "右手摇瓶 · 眼盯瓶内",
+            body: `右手平稳做<strong>圆周摇动</strong>锥形瓶（防溅出）；双眼<strong>始终注视锥形瓶内溶液颜色变化</strong>，切勿盯着滴定管刻度！`,
+          },
+          {
+            badge: "04", theme: "pink", title: "临近终点的半滴操作",
+            body: `局部变色褪去变慢时改逐滴滴加，最后可用尖嘴挂<strong>半滴</strong>靠锥形瓶内壁，再用洗瓶少量蒸馏水冲入瓶中。`,
+            tex: "half_drop_val",
+          },
+        ],
+        reading_meniscus_parallax: [
+          {
+            badge: "01", theme: "blue", title: "读数前先静置 1–2 分钟",
+            body: `滴定管保持<strong>垂直</strong>，待内壁附着液体流下稳定后再读数；初液面调至 <strong>0 刻度或 0 刻度以下</strong>某一刻度即可。`,
+            tex: "read_diff",
+          },
+          {
+            badge: "02", theme: "emerald", title: "凹液面最低处 · 估读两位小数",
+            body: `无色/浅色液视线与<strong>凹液面最低处相切</strong>（深色 ${inl("KMnO4", "#6C48A6")} 看液面最高处）；估读到 <strong>${inl("prec_001", "#12865C")}</strong>，如 18.40 mL 末位 0 不可省！`,
+          },
+          {
+            badge: "03", theme: "crimson", title: "俯视 vs 仰视光路原理（拒绝死记）",
+            body: `滴定管刻度<strong>上小下大</strong>：<br>• <strong>俯视</strong>：视线斜下穿液面，落在管壁更<strong>靠上</strong>刻度 → <strong>读数偏小</strong>！<br>• <strong>仰视</strong>：视线斜上穿液面，落在管壁更<strong>靠下</strong>刻度 → <strong>读数偏大</strong>！`,
+            tex: "parallax_rule",
+          },
+        ],
+        reading_error_analysis: [
+          {
+            badge: "核心", theme: "blue", title: "误差分析万能总纲",
+            body: `所有操作失误最终只看一件事：实际算出的标准液体积 ${inl("v_std", "#1A589E")} 相对真实值偏大还是偏小！`,
+            tex: "err_master",
+          },
+          {
+            badge: "例1", theme: "crimson", title: "滴定前俯视，滴定后仰视",
+            body: `初读数偏小、终读数偏大，两头拉开差值，消耗体积偏大！`,
+            tex: "err_case1",
+          },
+          {
+            badge: "例2", theme: "blue", title: "滴定前仰视，滴定后俯视",
+            body: `初读数偏大、终读数偏小，两头压缩差值，消耗体积偏小！`,
+            tex: "err_case2",
+          },
+          {
+            badge: "例3", theme: "crimson", title: "初有尖嘴气泡，终气泡消失",
+            body: `滴定过程中气泡被液体填满，导致读出的体积多算了气泡体积！`,
+            tex: "err_case3",
+          },
+        ],
+        ph_jump_curve: [
+          {
+            badge: "01", theme: "blue", title: "经典强碱滴强酸模型",
+            body: `用 ${inl("conc_01", "#1A589E")} 的 ${inl("NaOH")} 滴定 20.00 mL 同浓度 ${inl("HCl")}，理论等当点在 20.00 mL (${inl("pH_eq7", "#12865C")})。`,
+            tex: "ph_jump_eq",
+          },
+          {
+            badge: "02", theme: "emerald", title: "惊人的 pH 垂直突跃",
+            body: `前 19.98 mL 曲线平缓，${inl("pH")} 仅升至 4.30；但在 <strong>19.98 → 20.02 mL（仅差 1 滴！）</strong> 内，${inl("pH")} 垂直跃升至 9.70！`,
+            tex: "ph_jump_val",
+          },
+          {
+            badge: "03", theme: "pink", title: "选指示剂的定量依据",
+            body: `只要指示剂的<strong>变色范围落入（或切入）pH 突跃区间</strong>，终点体积相对误差就严格控制在 <strong>±0.1%</strong> 以内，因此无需恰好在 pH = 7 变色！`,
+          },
+        ],
+        indicators_ranges: [
+          {
+            badge: "01", theme: "gold", title: "甲基橙（酸性区变色）",
+            body: `变色范围 <strong>${inl("range_mo", "#C67810")}</strong>，变色敏锐，适合终点显酸性或中性的滴定。`,
+            tex: "ind_mo",
+          },
+          {
+            badge: "02", theme: "pink", title: "酚酞（碱性区变色）",
+            body: `变色范围 <strong>${inl("range_ph", "#D93B6B")}</strong>，<strong>无色 → 浅粉红</strong>反差极强，适合终点显碱性或中性的滴定。`,
+            tex: "ind_ph",
+          },
+          {
+            badge: "03", theme: "crimson", title: "石蕊为何不用于酸碱滴定？",
+            body: `变色范围宽达 <strong>${inl("range_lit", "#CC363A")}</strong>，紫红与蓝紫过渡模糊，人眼极难判定终点，误差大！`,
+            tex: "ind_lit",
+          },
+          {
+            badge: "金句", theme: "emerald", title: "高考终点判定满分模板",
+            body: `「当滴入<strong>最后半滴</strong>标准液时，溶液由 [初色] 变为 [终色]，且<strong>半分钟（${inl("sec_30", "#12865C")}）内不褪色</strong>，即达滴定终点。」`,
+          },
+        ],
+        indicator_selection_rules: [
+          {
+            badge: "01", theme: "blue", title: "强酸 + 强碱 → 酚酞、甲基橙均可",
+            body: `终点生成中性盐 (${inl("pH_eq7", "#1A589E")})，突跃宽达 <strong>${inl("jump_ss", "#1A589E")}</strong>，同时覆盖酚酞与甲基橙。`,
+          },
+          {
+            badge: "02", theme: "pink", title: "强碱滴弱酸 → 必须选酚酞！",
+            body: `终点生成 ${inl("CH3COONa", "#D93B6B")} 水解显<strong>碱性</strong>，突跃上移至 <strong>${inl("jump_wa", "#D93B6B")}</strong>，仅落入酚酞区间！`,
+            tex: "sel_weak_acid",
+          },
+          {
+            badge: "03", theme: "gold", title: "强酸滴弱碱 → 必须选甲基橙！",
+            body: `终点生成 ${inl("NH4Cl", "#C67810")} 水解显<strong>酸性</strong>，突跃下移至 <strong>${inl("jump_wb", "#C67810")}</strong>，仅落入甲基橙区间！`,
+            tex: "sel_weak_base",
+          },
+          {
+            badge: "口诀", theme: "emerald", title: "四类滴定选型铁律",
+            body: `<strong>强碱弱酸选酚酞，强酸弱碱甲基橙；强强联合都可以，弱弱联合（无突跃）不滴定！</strong>`,
+          },
+        ],
+      };
+
+      const SYNTHESIS_CARDS = [
+        {
+          num: "模块 01", cls: "", title: "实验器材与酸碱管",
+          items: [
+            "0 刻度在上，估读 0.01 mL；尖嘴段无刻度",
+            "酸式（玻璃活塞）：装酸、强氧化剂，忌碱液",
+            "碱式（橡胶管+玻璃珠）：装碱液，忌酸与强氧化剂",
+          ],
+          tex: "syn_f1",
+        },
+        {
+          num: "模块 02", cls: "syn-emerald", title: "五步准备与滴定手势",
+          items: [
+            "检漏(转180°) → 水洗 → 润洗 → 装液 → 排气泡调零",
+            "滴定管必须用待装液润洗；锥形瓶严禁润洗（留水无影响）",
+            "排碱泡尖嘴上弯45°–60°；左手控管、右手摇瓶、眼盯瓶内",
+          ],
+          tex: "syn_f4",
+        },
+        {
+          num: "模块 03", cls: "syn-crimson", title: "读数规范与误差分析",
+          items: [
+            "静置1–2 min，视线与凹液面最低处相切",
+            "刻度上小下大：俯视偏小、平视准确、仰视偏大",
+            "初俯终仰 / 气泡消失 → V标偏大 → c待偏高",
+          ],
+          tex: "syn_f2",
+        },
+        {
+          num: "模块 04", cls: "syn-pink", title: "指示剂范围与选型口诀",
+          items: [
+            "甲基橙 3.1–4.4(红橙黄)；酚酞 8.2–10.0(无粉红)；不用石蕊",
+            "强碱弱酸选酚酞，强酸弱碱甲基橙，强强皆可，弱弱不滴",
+            "终点金句：最后半滴变色，且半分钟(30 s)内不褪色",
+          ],
+          tex: "syn_f3",
+        },
+      ];
+
+      // Subtitle keyword highlighter (Ivory Academic Editorial semantic colors)
+      const SUB_HIGHLIGHTS = [
+        ["酸式滴定管", "hl-blue"], ["酸式管", "hl-blue"], ["玻璃活塞", "hl-blue"],
+        ["碱式滴定管", "hl-emerald"], ["碱式管", "hl-emerald"], ["橡胶管", "hl-emerald"],
+        ["0.01 毫升", "hl-blue"], ["18.40 毫升", "hl-blue"], ["0.04 毫升", "hl-blue"],
+        ["严禁润洗", "hl-crimson"], ["黏死", "hl-crimson"], ["腐蚀漏液", "hl-crimson"],
+        ["俯小、平准、仰大", "hl-crimson"], ["读数偏小", "hl-crimson"], ["读数偏大", "hl-crimson"],
+        ["测定浓度偏高", "hl-crimson"], ["测定浓度偏低", "hl-blue"],
+        ["甲基橙", "hl-gold"], ["3.1 到 4.4", "hl-gold"],
+        ["酚酞", "hl-pink"], ["8.2 到 10.0", "hl-pink"],
+        ["绝不选用石蕊", "hl-crimson"], ["半分钟内不褪色", "hl-emerald"],
+        ["强碱弱酸选酚酞", "hl-pink"], ["强酸弱碱甲基橙", "hl-gold"],
+        ["pH 突跃", "hl-emerald"], ["半滴", "hl-pink"],
+      ];
+
+      function formatSubtitle(txt) {
+        let out = txt;
+        for (const [kw, cls] of SUB_HIGHLIGHTS) {
+          out = out.split(kw).join(`<span class="${cls}">${kw}</span>`);
+        }
+        return out;
+      }
+
+      function fmtClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      // DOM References
+      const elPill = document.getElementById("chapter-pill");
+      const elTitle = document.getElementById("scene-title");
+      const elTime = document.getElementById("time-readout");
+      const elProg = document.getElementById("progress-fill");
+      const elSub = document.getElementById("subtitle-pill");
+      const viewHero = document.getElementById("view-hero");
+      const viewSplit = document.getElementById("view-split");
+      const viewSyn = document.getElementById("view-synthesis");
+      const canvasHero = document.getElementById("canvas-hero");
+      const overlayHero = document.getElementById("overlay-hero");
+      const canvasSplit = document.getElementById("canvas-split");
+      const overlaySplit = document.getElementById("overlay-split");
+      const notesPane = document.getElementById("notes-pane");
+
+      // Populate Hero formula once
+      document.getElementById("hero-formula-tex").innerHTML = TEX.hero_core || "";
+
+      // Populate Synthesis Grid once
+      viewSyn.innerHTML = SYNTHESIS_CARDS.map(
+        (c, i) => `
+        <div class="syn-card ${c.cls}" id="syn-card-${i}">
+          <div>
+            <div class="syn-head">
+              <div class="syn-title">${c.title}</div>
+              <div class="syn-num">${c.num}</div>
+            </div>
+            <ul class="syn-list">
+              ${c.items.map((it) => `<li>${it}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="syn-tex">${TEX[c.tex] || ""}</div>
+        </div>`
+      ).join("");
+
+      let renderedNotesBeatId = null;
+
+      function ensureSplitNotes(beatId) {
+        if (renderedNotesBeatId === beatId) return;
+        renderedNotesBeatId = beatId;
+        const cards = SPLIT_NOTES[beatId] || [];
+        notesPane.innerHTML = cards
+          .map(
+            (c, idx) => `
+          <div class="note-step theme-${c.theme}" id="note-step-${idx}">
+            <div class="step-head">
+              <div class="step-badge">${c.badge}</div>
+              <div class="step-title">${c.title}</div>
+            </div>
+            <div class="step-body">${c.body}</div>
+            ${c.tex ? `<div class="step-tex-box">${TEX[c.tex] || ""}</div>` : ""}
+          </div>`
+          )
+          .join("");
+      }
+
+      // Pure deterministic seek function
+      window.__seekTo = function (timeSec) {
+        const total = DATA.duration;
+        const t = Math.max(0, Math.min(total, timeSec));
+
+        // Find active beat
+        let beat = DATA.beats[DATA.beats.length - 1];
+        for (let i = 0; i < DATA.beats.length; i++) {
+          if (t < DATA.beats[i].end || i === DATA.beats.length - 1) {
+            beat = DATA.beats[i];
+            break;
+          }
+        }
+        const localP = Math.max(0, Math.min(1, (t - beat.start) / Math.max(1e-6, beat.end - beat.start)));
+
+        // Active segment index inside this beat (0..N-1)
+        const subs = beat.subtitles || [];
+        let activeSegIdx = 0;
+        let subText = subs.length ? subs[0].zh : "";
+        for (let i = 0; i < subs.length; i++) {
+          if (t >= subs[i].start - 0.15) {
+            activeSegIdx = i;
+            subText = subs[i].zh;
+          }
+        }
+
+        // Update header & subtitle chrome
+        elPill.textContent = beat.act;
+        elTitle.textContent = beat.title;
+        elTime.textContent = `${fmtClock(t)} / ${fmtClock(total)}`;
+        elProg.style.width = `${((t / total) * 100).toFixed(2)}%`;
+        elSub.innerHTML = formatSubtitle(subText);
+
+        // Switch views
+        viewHero.classList.toggle("active", beat.view === "view-hero");
+        viewSplit.classList.toggle("active", beat.view === "view-split");
+        viewSyn.classList.toggle("active", beat.view === "view-synthesis");
+
+        if (beat.view === "view-hero") {
+          window.renderTitrationCanvas(canvasHero, overlayHero, beat.id, localP, 1040, 417);
+        } else if (beat.view === "view-split") {
+          window.renderTitrationCanvas(canvasSplit, overlaySplit, beat.id, localP, 608, 496);
+          ensureSplitNotes(beat.id);
+          const cards = SPLIT_NOTES[beat.id] || [];
+          const nCards = cards.length;
+          const mappedActive = Math.min(nCards - 1, Math.floor((activeSegIdx / Math.max(1, subs.length)) * nCards));
+          for (let i = 0; i < nCards; i++) {
+            const el = document.getElementById(`note-step-${i}`);
+            if (!el) continue;
+            const revealed = i <= mappedActive || localP > (i / nCards) * 0.85;
+            el.style.opacity = revealed ? "1" : "0.24";
+            el.classList.toggle("active-step", i === mappedActive);
+          }
+        } else if (beat.view === "view-synthesis") {
+          for (let i = 0; i < 4; i++) {
+            const el = document.getElementById(`syn-card-${i}`);
+            if (!el) continue;
+            const revealed = i <= activeSegIdx;
+            el.style.opacity = revealed ? "1" : "0.25";
+            el.classList.toggle("syn-lit", i === activeSegIdx || activeSegIdx === 3);
+          }
+        }
+      };
+
+      // Initial render at t = 0
+      window.__seekTo(0);
+    })();
+  </script>
+</body>
+</html>
